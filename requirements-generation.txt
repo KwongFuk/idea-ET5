@@ -1,0 +1,12 @@
+# DiT-XL/2 and SD3.5 Medium (in addition to requirements.txt)
+diffusers==0.31.0
+transformers==4.46.3
+accelerate
+safetensors
+sentencepiece
+protobuf
+pyarrow
+huggingface_hub
+scipy
+# optional, faster neighborhood attention for DiT
+# natten==0.17.5

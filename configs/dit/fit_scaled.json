@@ -1,0 +1,21 @@
+{
+ "arch": "DiT-XL/2",
+ "image_size": 256,
+ "seed": 9300617,
+ "vae": "stabilityai/sd-vae-ft-mse",
+ "scaled": true,
+ "pool_list": "configs/dit/pool16384.txt",
+ "fit_seed": 20261125,
+ "steps": 30000,
+ "snapshots": "3000,12000,30000",
+ "save_every": 1000,
+ "lr_new": 0.001,
+ "lr_inherited": 0.0001,
+ "batch": 32,
+ "grad_clip": 0.0,
+ "calib_list": "configs/dit/calibration2048.txt",
+ "fit_images": 512,
+ "holdout_images": 64,
+ "timesteps_per_image": 2,
+ "data_seed": 20261116
+}

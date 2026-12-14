@@ -1,0 +1,10 @@
+{
+ "model": "stabilityai/stable-diffusion-3.5-medium",
+ "revision": "b940f670f0eda2d07fbb75229e779da1ad11eb80",
+ "resolution": 1024,
+ "steps": 28,
+ "guidance_scale": 3.5,
+ "negative_prompt": "",
+ "images_per_prompt": 4,
+ "seed": 3401
+}

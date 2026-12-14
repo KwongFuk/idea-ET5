@@ -1,0 +1,18 @@
+{
+ "arch": "DiT-XL/2",
+ "image_size": 256,
+ "seed": 9300617,
+ "vae": "stabilityai/sd-vae-ft-mse",
+ "update": "lora",
+ "rank": 8,
+ "steps": 10001,
+ "batch": 128,
+ "microbatch": 16,
+ "lr": 0.0001,
+ "new_lr_scale": 2.0,
+ "ema_decay": 0.9999,
+ "train_seed": 0,
+ "milestones": "5000,10001",
+ "precision": "fp32_tf32",
+ "save_every": 500
+}

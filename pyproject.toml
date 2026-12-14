@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "et5"
+version = "0.1.0"
+description = "ET5: efficient initialization for linearizing vision Transformers with test-time training"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+dependencies = ["torch>=2.1", "torchvision>=0.16", "timm==0.4.12", "pillow", "numpy"]
+
+[tool.setuptools]
+packages = ["et5"]

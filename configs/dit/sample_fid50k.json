@@ -1,0 +1,12 @@
+{
+ "arch": "DiT-XL/2",
+ "image_size": 256,
+ "vae": "stabilityai/sd-vae-ft-mse",
+ "samples": 50000,
+ "group_size": 16,
+ "sample_seed": 9301431,
+ "label_seed": 9301432,
+ "cfg_scale": 1.5,
+ "sampling_steps": 250,
+ "num_shards": 391
+}

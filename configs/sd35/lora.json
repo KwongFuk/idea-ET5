@@ -1,0 +1,19 @@
+{
+ "model": "stabilityai/stable-diffusion-3.5-medium",
+ "revision": "b940f670f0eda2d07fbb75229e779da1ad11eb80",
+ "conversion_seed": 0,
+ "rank": 8,
+ "adapter_seed": 117,
+ "seed": 0,
+ "resolution": 1024,
+ "steps": 800,
+ "global_batch": 64,
+ "micro_batch": 32,
+ "learning_rate": 1e-05,
+ "weight_decay": 0.0001,
+ "betas": [0.9, 0.999],
+ "eps": 1e-08,
+ "max_grad_norm": 1.0,
+ "text_batch": 8,
+ "gradient_checkpointing": true
+}

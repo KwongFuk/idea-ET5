@@ -1,0 +1,610 @@
+<title>ET⁵ Project Page</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an ML paper's project page; researchers skim it, so every claim is a number or a picture
+   IDEA a friendly alien that turns a softmax teacher into a TTT model, and keeps drawing well
+   PICTURE galleries of what the converted models draw: a wall of SD3.5 samples, a drag-to-compare slider against the teacher, and a DiT toggle where random init falls apart
+   COLOUR cream ground, alien blue for ET5, bubblegum pink accent, pastel mint/peach/lavender panels; orange teacher, red baselines
+   TYPE Fredoka (rounded display) + Nunito (rounded text)
+   LAYOUT laptop: sticky bar; centred hero with floating alien; teaser band; stat bubbles; gallery wall; compare slider; seed strips; DiT toggle grid; abstract; method; results; bib. phone: one column */
+:root{color-scheme:light dark;
+--bg:light-dark(#fffdf8,#13121d);--ink:light-dark(#1d1b2e,#f1effa);--soft:light-dark(#5d5a73,#b9b6cf);--line:light-dark(#ece7f5,#2b2840);
+--lav:light-dark(#f3f0ff,#1c1a2e);--mint:light-dark(#e9faf3,#14231f);--peach:light-dark(#fff1e7,#2a1d17);--card:light-dark(#ffffff,#1b1a28);
+--blue:light-dark(#3f5cf0,#93a5ff);--blueFill:light-dark(#5b78ff,#6d86ff);--pink:light-dark(#d9407f,#ff8fbd);--pinkSoft:light-dark(#ffe3ef,#3a1b2a);
+--orange:#f2a93b;--red:light-dark(#d93a3f,#ef6a6e);--shadow:light-dark(0 6px 22px rgba(80,60,160,.10),0 6px 22px rgba(0,0,0,.35))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip;margin:0}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.12;margin:0;font-weight:600}
+h1{font-size:clamp(30px,4.2vw,50px);font-weight:700}
+h2{font-size:clamp(26px,2.6vw,36px);margin-bottom:8px}
+h3{font-size:20px;margin-bottom:6px}
+p{margin:0 0 12px}
+a{color:var(--blue)}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.band{padding-block:clamp(36px,5vw,72px)}
+.wrap{max-width:1180px;margin:0 auto}
+.narrow{max-width:800px;margin:0 auto}
+.kicker{display:inline-block;font:600 14px Fredoka,sans-serif;color:var(--pink);background:var(--pinkSoft);border-radius:999px;padding:4px 14px;margin-bottom:12px}
+.sub{color:var(--soft);font-size:17px;max-width:720px;margin-bottom:26px}
+.center{text-align:center}.center .sub{margin-inline:auto}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:11}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:18px;height:58px}
+.bar .name{display:flex;align-items:center;gap:8px;font:700 20px Fredoka,sans-serif;color:var(--ink);text-decoration:none;margin-right:auto}
+.bar .name img{width:30px;height:30px}
+.bar nav{display:flex;gap:4px;overflow-x:auto}
+.bar nav a{color:var(--soft);text-decoration:none;font:500 15px Fredoka,sans-serif;white-space:nowrap;padding:6px 12px;border-radius:999px}
+.bar nav a:hover{color:var(--ink);background:var(--lav)}
+.head{text-align:center;position:relative}
+.alien{width:92px;height:92px;display:block;margin:0 auto 14px;animation:bob 3.2s ease-in-out infinite;filter:drop-shadow(0 10px 12px rgba(77,107,255,.25))}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){.alien{animation:none}}
+.head h1{max-width:920px;margin:0 auto}
+.head h1 .et{color:var(--blue)}
+.tag{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 4px}
+.tag span{font:500 14px Fredoka,sans-serif;padding:5px 14px;border-radius:999px}
+.tag span:nth-child(1){background:var(--lav);color:var(--blue)}
+.tag span:nth-child(2){background:var(--mint);color:light-dark(#11875d,#6fdcae)}
+.tag span:nth-child(3){background:var(--peach);color:light-dark(#b8571a,#ffb27a)}
+.authors{margin:18px auto 4px;font-size:17px;line-height:1.8;max-width:900px;font-weight:600}
+.authors span{white-space:nowrap;margin:0 9px}
+.authors sup,.aff sup{color:var(--soft);font-size:11px}
+.aff{color:var(--soft);font-size:14px;margin-bottom:22px}
+.aff span{white-space:nowrap;margin:0 6px}
+.links{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:999px;background:var(--ink);color:var(--bg);text-decoration:none;font:600 15px Fredoka,sans-serif;min-height:44px;border:2px solid var(--ink);cursor:pointer}
+.btn.off{background:transparent;color:var(--soft);border-color:var(--line);cursor:default}
+.btn small{font:500 12px Nunito,sans-serif;opacity:.85}
+.sparkle{position:absolute;color:var(--pink);font-size:22px;opacity:.7;pointer-events:none}
+.mosaic{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:8px}
+.mosaic img{width:100%;height:100%;object-fit:cover;display:block;border-radius:18px;aspect-ratio:1}
+.mosaic .big{grid-row:span 2}
+.teaser{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,2.4vw,24px);align-items:stretch}
+.teaser .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.k2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.k2 figure{margin:0;position:relative;border-radius:22px;overflow:hidden;aspect-ratio:1;box-shadow:var(--shadow);cursor:zoom-in;touch-action:pan-y}
+.k2 figure::after{content:"⤢ full 2048²";position:absolute;right:12px;bottom:12px;font:600 13px Fredoka,sans-serif;padding:5px 12px;border-radius:999px;background:rgba(20,18,35,.7);color:#fff;pointer-events:none}
+.k2 img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .15s ease-out;transform-origin:var(--ox,50%) var(--oy,50%)}
+.k2.zoom img{transform:scale(2.6)}
+#zv{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border-radius:0;background:#0b0a12;padding:0;overflow:hidden;inset:0}
+#zv .stage{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab}
+#zv .stage.drag{cursor:grabbing}
+#zv .stage img{position:absolute;left:0;top:0;width:auto;max-width:none;transform-origin:0 0;user-select:none;-webkit-user-drag:none}
+#zv .zlab{position:absolute;top:14px;left:16px;color:#fff;font:600 15px Fredoka,sans-serif;background:rgba(20,18,35,.7);padding:6px 14px;border-radius:999px;pointer-events:none}
+#zv .zbar{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:4px;background:rgba(20,18,35,.78);padding:6px;border-radius:26px;backdrop-filter:blur(8px);max-width:calc(100vw - 24px)}
+#zv .zbar button{min-width:44px;height:40px;border:0;border-radius:999px;background:transparent;color:#fff;font:600 15px Fredoka,sans-serif;cursor:pointer;padding:0 12px}
+#zv .zbar button:hover{background:rgba(255,255,255,.14)}
+#zv .zbar button[aria-pressed=true]{background:#4d6bff}#zv .zbar button.t[aria-pressed=true]{background:#d98a16}
+#zv .zbar .pct{color:#cfcbe6;font:600 14px Fredoka,sans-serif;align-self:center;min-width:52px;text-align:center}
+.zoomable{cursor:zoom-in}
+.k2.solo{grid-template-columns:minmax(0,1fr);max-width:760px;margin:0 auto}.k2.solo .tch{display:none}
+.k2 figcaption{position:absolute;left:12px;bottom:12px;font:600 14px Fredoka,sans-serif;padding:5px 14px;border-radius:999px;color:#fff;pointer-events:none}
+.k2 .us figcaption{background:#4d6bff}.k2 .tch figcaption{background:#d98a16}
+.k2tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:14px}
+.k2tabs button{padding:0;border:3px solid transparent;border-radius:16px;overflow:hidden;cursor:pointer;background:none}
+.k2tabs button[aria-pressed=true]{border-color:var(--pink)}
+.k2tabs img{width:100%;display:block;aspect-ratio:1;object-fit:cover}
+.k2meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center;margin-bottom:16px}
+.k2meta span{font:600 14px Fredoka,sans-serif;padding:5px 14px;border-radius:999px;background:var(--card);box-shadow:var(--shadow)}
+.ledger{background:var(--lav);border-radius:24px;padding:clamp(18px,2.6vw,30px);display:flex;flex-direction:column;justify-content:center}
+.ledger h2{font-size:clamp(22px,2.1vw,29px)}
+.bars{display:grid;gap:14px;margin-top:8px}
+.row{display:grid;grid-template-columns:8.6em minmax(0,1fr) 3.8em;gap:12px;align-items:center}
+.row .lab{font-weight:700;font-size:15px;line-height:1.25}
+.row .lab small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+.track{height:28px;background:var(--card);border-radius:999px;position:relative}
+.fill{position:absolute;inset:0 auto 0 0;border-radius:999px}
+.val{font:600 17px Fredoka,sans-serif;white-space:nowrap;text-align:right}
+.cap{color:var(--soft);font-size:14px;margin-top:14px;text-align:center}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.stats div{padding:22px 20px;border-radius:22px}
+.stats div:nth-child(1){background:var(--lav)}.stats div:nth-child(2){background:var(--mint)}.stats div:nth-child(3){background:var(--peach)}.stats div:nth-child(4){background:var(--pinkSoft)}
+.stats b{display:block;font:700 clamp(30px,3.2vw,42px)/1 Fredoka,sans-serif;color:var(--blue);white-space:nowrap;margin-bottom:8px}
+.stats span{font-size:14px;color:var(--soft);line-height:1.4;display:block}
+.wall{columns:4 220px;column-gap:14px}
+.tile{break-inside:avoid;margin:0 0 14px;display:block;width:100%;padding:0;border:0;background:var(--card);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);cursor:zoom-in;text-align:left;transition:transform .2s;color:var(--ink)}
+.tile:hover{transform:translateY(-4px) rotate(-.6deg)}
+.tile:nth-child(even):hover{transform:translateY(-4px) rotate(.6deg)}
+.tile img{width:100%;display:block;aspect-ratio:1}
+.tile span{display:block;padding:9px 13px 11px;font:500 15px Fredoka,sans-serif}
+dialog{border:0;border-radius:24px;padding:0;width:min(92vw,720px);max-height:92vh;overflow:auto;background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(20,16,40,.6)}
+dialog img{width:100%;display:block}
+dialog .txt{padding:16px 20px 20px}
+dialog .txt b{font:600 19px Fredoka,sans-serif;display:block;margin-bottom:4px}
+dialog .txt p{color:var(--soft);font-size:14px;margin:0}
+dialog .x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:24px;cursor:pointer}
+.cmp{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:center}
+.slider{position:relative;border-radius:24px;overflow:hidden;aspect-ratio:1;box-shadow:var(--shadow);user-select:none}
+.slider img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.slider .top{clip-path:inset(0 calc(100% - var(--x,50%)) 0 0)}
+.slider .handle{position:absolute;top:0;bottom:0;left:var(--x,50%);width:4px;margin-left:-2px;background:#fff;pointer-events:none}
+.slider .handle::after{content:"⟷";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;background:#fff;color:#333;display:grid;place-items:center;font-size:20px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.slider input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.slider .lbl{position:absolute;bottom:12px;font:600 13px Fredoka,sans-serif;padding:4px 12px;border-radius:999px;color:#fff;pointer-events:none}
+.slider .lbl.l{left:12px;background:#4d6bff}.slider .lbl.r{right:12px;background:#d98a16}
+.thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+.thumbs button{padding:0;border:3px solid transparent;border-radius:16px;overflow:hidden;cursor:pointer;background:none}
+.thumbs button[aria-pressed=true]{border-color:var(--pink)}
+.thumbs img{width:100%;display:block;aspect-ratio:1;object-fit:cover}
+.prompt{background:var(--card);border-radius:18px;padding:14px 18px;font-size:14px;color:var(--soft);margin-top:12px}
+.seedrow{display:grid;grid-template-columns:10em repeat(4,minmax(0,1fr));gap:10px;align-items:center;margin-bottom:14px}
+.seedrow img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;display:block}
+.seedrow .who{font:600 16px Fredoka,sans-serif;line-height:1.3}
+.seedrow .who small{display:block;font:400 13px Nunito,sans-serif;color:var(--soft)}
+.chip{display:inline-block;font:600 12px Fredoka,sans-serif;padding:2px 10px;border-radius:999px;margin-top:6px}
+.chip.b{background:var(--lav);color:var(--blue)}.chip.p{background:var(--pinkSoft);color:var(--pink)}
+.seg{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:6px;background:var(--card);border-radius:28px;padding:6px;margin-bottom:18px;box-shadow:var(--shadow)}
+.seg button{border:0;background:transparent;font:600 15px Fredoka,sans-serif;color:var(--soft);padding:8px 16px;border-radius:999px;cursor:pointer;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ditinfo{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:6px 14px;margin-bottom:18px}
+.ditinfo b{font:700 34px/1 Fredoka,sans-serif}
+.ditinfo span{color:var(--soft);font-size:15px}
+.ditgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.ditgrid figure{margin:0;background:var(--card);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+.ditgrid img{width:100%;display:block;aspect-ratio:1}
+.ditgrid figcaption{font:500 13px Fredoka,sans-serif;padding:5px 9px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.att{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.att div{text-align:center;font:500 13px Fredoka,sans-serif;color:var(--soft)}
+.att img{width:100%;display:block;border-radius:12px;aspect-ratio:1;object-fit:cover;margin:4px 0}
+.att .hd{font-weight:600;color:var(--ink)}
+.att .r{font:700 18px Fredoka,sans-serif;color:var(--ink)}
+.att .r.us{color:var(--blue)}
+.motive{background:var(--mint);border-radius:22px;padding:20px 24px;margin-top:22px}
+.motive p:last-child{margin:0}
+.method img.fig{width:100%;border-radius:22px;background:#fff;display:block;box-shadow:var(--shadow);margin-top:18px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:24px}
+.steps>div{background:var(--card);border-radius:22px;padding:18px 20px;box-shadow:var(--shadow)}
+.steps .n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--blueFill);color:#fff;font:700 17px Fredoka,sans-serif;margin-bottom:10px}
+.steps p{color:var(--soft);font-size:15px;margin:0}
+.attbox{background:var(--card);border-radius:22px;padding:20px 22px;box-shadow:var(--shadow);margin-top:24px}
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:center;padding-block:28px}
+.scroll{overflow-x:auto;background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:6px 8px}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+th:first-child,td:first-child{text-align:left}
+thead th{font-weight:700;color:var(--soft);font-size:13px}
+tr.ours td{background:color-mix(in srgb,var(--blueFill) 13%,transparent);font-weight:700}
+.plot{background:#fff;border-radius:20px;padding:12px;box-shadow:var(--shadow)}
+.plot img{width:100%;display:block}
+.note{color:var(--soft);font-size:14px;margin-top:10px}
+.cards{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,28px)}
+.card{border-radius:24px;padding:clamp(18px,2.4vw,28px);background:var(--peach)}
+.card+.card{background:var(--lav)}
+.card:nth-child(3){background:var(--mint)}.card:nth-child(4){background:var(--peach)}
+.card b.big{display:block;font:700 clamp(34px,3.6vw,46px)/1 Fredoka,sans-serif;color:var(--blue);margin:6px 0 12px;white-space:nowrap}
+.card p{color:var(--soft);font-size:15px}
+.card p:last-child{margin:0}
+.bib{position:relative}
+.bib .btn{position:absolute;top:10px;right:10px;min-height:36px;padding:6px 14px;font-size:13px}
+pre{background:var(--card);border-radius:20px;padding:18px;padding-right:96px;font-size:13px;line-height:1.55;overflow-x:auto;margin:0;box-shadow:var(--shadow)}
+footer{color:var(--soft);font-size:14px;padding-block:30px;text-align:center}
+footer img{width:34px;height:34px;display:block;margin:0 auto 8px}
+.tint{background:var(--lav)}
+.race{background:var(--card);border-radius:26px;padding:clamp(16px,2.4vw,28px);box-shadow:var(--shadow);display:grid;gap:18px}
+.lane{display:grid;grid-template-columns:clamp(90px,14vw,150px) minmax(0,1fr);gap:16px;align-items:center}
+.lane .pic{aspect-ratio:1;border-radius:18px;overflow:hidden;background:repeating-conic-gradient(var(--lav) 0 25%,var(--card) 0 50%) 0 0/18px 18px}
+.lane .pic img{width:100%;height:100%;object-fit:cover;display:block;filter:blur(var(--bl,18px)) saturate(var(--sa,.3));transform:scale(1.08)}
+.lane .info b{font:600 19px Fredoka,sans-serif;display:block}
+.lane .info small{color:var(--soft);font-size:14px}
+.rtrack{height:20px;background:var(--lav);border-radius:999px;margin-top:10px;overflow:hidden}
+.rfill{height:100%;width:0;border-radius:999px}
+.us .rfill{background:#4d6bff}.tch .rfill{background:#e9a23b}
+.rt{display:flex;justify-content:space-between;font:600 15px Fredoka,sans-serif;margin-top:4px;font-variant-numeric:tabular-nums}
+.rt span:last-child{color:var(--soft)}
+.lane.done .rt span:first-child::after{content:" ✓ done"}
+.us.done .rt span:first-child{color:var(--blue)}
+.rbtn{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.spd{display:grid;grid-template-columns:repeat(3,minmax(0,.6fr)) minmax(0,1.6fr);gap:14px;margin-top:20px;align-items:stretch}
+.spd>div:not(.plot){background:var(--card);border-radius:22px;padding:18px;box-shadow:var(--shadow)}
+.spd b{display:block;font:700 clamp(30px,3vw,40px)/1 Fredoka,sans-serif;color:var(--blue);margin-bottom:8px}
+.spd span{color:var(--soft);font-size:14px;line-height:1.4;display:block}
+.spd .plot{display:flex;align-items:center}
+
+@media(max-width:900px){.spd{grid-template-columns:repeat(3,minmax(0,1fr))}.spd .plot{grid-column:1/-1}.mosaic{grid-template-columns:repeat(3,minmax(0,1fr))}.mosaic .big{grid-column:1/-1;grid-row:auto}.k2tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.teaser,.res,.cards,.cmp{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.ditgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.seedrow{grid-template-columns:repeat(2,minmax(0,1fr))}.seedrow .who{grid-column:1/-1}}
+@media(max-width:600px){.spd{grid-template-columns:minmax(0,1fr)}.lane{grid-template-columns:84px minmax(0,1fr);gap:12px}.k2{grid-template-columns:minmax(0,1fr)}.teaser .stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 5px}.row{grid-template-columns:6.8em minmax(0,1fr) 3.4em;gap:8px}.bar nav a:nth-child(n+3){display:none}.alien{width:70px;height:70px}.authors{font-size:16px}.authors span{margin:0 6px}.stats div{padding:16px 14px}.ditgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.att{grid-template-columns:repeat(3,minmax(0,1fr))}.wall{columns:2;column-gap:10px}.tile{margin-bottom:10px}.tile span{font-size:13px;padding:7px 10px 9px}.sparkle{display:none}}
+</style>
+
+<header class="bar pad"><div class="wrap">
+  <a class="name" href="#top"><img src="static/logo.png" alt="">ET⁵</a>
+  <nav><a href="#abstract">About</a><a href="#method">Method</a><a href="#results">Results</a><a href="#gallery">Samples</a><a href="#speed">2K speed</a><a href="#bibtex">BibTeX</a></nav>
+</div></header>
+
+<section class="band pad" id="top"><div class="wrap head">
+  <span class="sparkle" style="left:12%;top:16%">✦</span><span class="sparkle" style="right:14%;top:28%;color:var(--blue)">✦</span><span class="sparkle" style="left:20%;top:58%;font-size:14px;color:var(--orange)">✦</span><span class="sparkle" style="right:22%;top:70%;font-size:15px">✦</span>
+  <img class="alien" src="static/logo.png" alt="ET5 pixel alien mascot">
+  <h1><span class="et">ET⁵</span>: Efficient Initialization for Linearizing Vision Transformers with Test-Time Training</h1>
+  <div class="tag"><span>no end-to-end fine-tuning</span><span>2.3 GPU-hours for SD3.5</span><span>classification · DiT · text-to-image</span></div>
+  <div class="authors">
+    <span>Guangfu Guo<sup>*1,2</sup></span><span>Xiaoqian Lu<sup>*3</sup></span><span>Linsey Pang<sup>4</sup></span><span>Weiran Yao<sup>5</sup></span><span>Haolin Chen<sup>5</sup></span><span>Long Cheng<sup>1</sup></span><span>Kunpeng Liu<sup>1,2</sup></span>
+  </div>
+  <div class="aff"><span><sup>1</sup>Clemson University</span><span><sup>2</sup>CLAIM Lab</span><span><sup>3</sup>University of Ottawa</span><span><sup>4</sup>PayPal</span><span><sup>5</sup>actAVA AI</span><span><sup>*</sup>Equal contribution</span></div>
+  <div class="links">
+    <a class="btn" href="static/ET5_paper.pdf" target="_blank" rel="noopener">Paper <small>PDF</small></a>
+    <a class="btn" href="https://github.com/KwongFuk/idea-ET5" target="_blank" rel="noopener">Code <small>GitHub</small></a>
+    <a class="btn" href="#gallery">See samples ↓</a><a class="btn" href="#speed" style="background:var(--blueFill);border-color:var(--blueFill);color:#fff">2K speed ↓</a>
+  </div>
+</div></section>
+
+<section class="pad" style="padding-bottom:clamp(20px,3vw,40px)"><div class="wrap">
+  <div class="mosaic">
+    <img class="big" src="static/left.jpg" alt="2048 by 2048 sample: balanced stones in a misty lake">
+    <img src="static/r1c1.jpg" alt="Red fox in snow"><img src="static/r1c2.jpg" alt="White lotus"><img src="static/r1c3.jpg" alt="Golden retriever in a field">
+    <img src="static/r2c1.jpg" alt="Raccoon in a top hat holding an apple"><img src="static/r2c2.jpg" alt="Astronaut with pyramids on the moon"><img src="static/r2c3.jpg" alt="Framed landscape painting in a room">
+  </div>
+  <p class="cap">SD3.5-T⁵ samples after ET⁵ and 800 low-rank adaptation steps (2048² left, 1024² right).</p>
+  <div class="teaser" style="margin-top:clamp(24px,3vw,40px)">
+    <div class="ledger">
+      <h2>2.8× cheaper conversion, and a better model</h2>
+      <p class="note" style="margin:0 0 6px">Total H100 GPU-hours to convert SD3.5-Medium to Test-Time Training, with the DPG-Bench score reached.</p>
+      <div class="bars" id="bars" aria-label="Conversion cost in H100 GPU-hours"></div>
+    </div>
+    <div class="stats">
+      <div><b>84.23</b><span>DPG-Bench without any fine-tuning (teacher 84.16)</span></div>
+      <div><b>85.46</b><span>DPG-Bench after 800 LoRA steps (original T⁵ 83.81)</span></div>
+      <div><b>0.55–0.90</b><span>points below the DeiT-T/S/B teachers on ImageNet-1K, zero epochs</span></div>
+      <div><b>200×</b><span>lower cost to evaluate a candidate TTT architecture</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band pad" id="abstract"><div class="narrow">
+  <span class="kicker">Abstract</span>
+  <p>Converting pretrained Vision Transformers to Test-Time Training (TTT) models allows the pretrained weights to be reused, but the randomly initialized TTT parameters require substantial fine-tuning. The initialization of a TTT layer determines how its inner model adapts to each input sequence, and we show that certain initializations of a Swish-gated linear unit (SwiGLU) inner model restrict this adaptation. We introduce ET⁵, which matches the post-update output of each TTT layer to the pretrained softmax attention. ET⁵ differentiates through the inner update and fits layers independently on cached teacher activations.</p>
+  <p>Without end-to-end fine-tuning, converted DeiT models with neighborhood attention stay within one percentage point of their teachers on ImageNet-1K. On Stable Diffusion 3.5, ET⁵ recovers the teacher's DPG-Bench score in 2.3 H100 GPU-hours, and with 800 low-rank adaptation (LoRA) steps it surpasses the fully fine-tuned T⁵ conversion using 8.7 instead of 24.6 GPU-hours. ET⁵ also recovers the architecture choices of T⁵ at about 0.5% of the training cost per candidate.</p>
+  <div class="motive">
+    <h3>Why TTT needs its own initialization</h3>
+    <p>A TTT layer mixes tokens only through its inner update: it trains a small inner model on the keys and values of the current sequence, then reads it out at the queries. A static approximation of attention can switch that update off. With a SwiGLU inner model, setting W₃ = 0 gives a fixed-feature linear attention whose W₁ and W₂ receive zero inner gradient. ET⁵ fits what the layer actually computes, its output after the inner update, and removing the update from a calibrated model drops development accuracy from 75.3% to 0.9%.</p>
+  </div>
+</div></section>
+
+<section class="band pad tint method" id="method"><div class="wrap">
+  <div class="center"><span class="kicker">Method</span><h2>Align the operator after its update</h2></div>
+  <img class="fig" src="static/method.png" alt="ET5 overview: TTT layer, conversion setup, and layer-wise operator alignment">
+  <div class="steps">
+    <div><span class="n">1</span><h3>Inherit</h3><p>Replace every softmax attention with a TTT layer and copy W<sub>Q</sub>, W<sub>K</sub>, W<sub>V</sub>, W<sub>O</sub> from the teacher. Only the inner model and convolutions are new.</p></div>
+    <div><span class="n">2</span><h3>Align after the update</h3><p>Per layer, minimise the relative error between the TTT output after its inner update and the teacher's attention output, with exact gradients through the update.</p></div>
+    <div><span class="n">3</span><h3>Stream layer by layer</h3><p>The teacher runs once; its activations stay in host memory and one layer's mini-batch is streamed to the GPU, so layers fit independently in a few gigabytes, without labels.</p></div>
+  </div>
+  <div class="attbox">
+    <h3>Where does a patch look?</h3>
+    <p class="note" style="margin:0 0 14px">Effective attention of one query patch (red box) in layer 9 of T⁵-T before any fine-tuning, under different initializations; the number is its correlation with the teacher's attention map.</p>
+    <div class="att" id="att"></div>
+  </div>
+</div></section>
+
+<section class="band pad" id="results"><div class="wrap">
+  <div class="center"><span class="kicker">Results</span><h2>The numbers behind the pictures</h2></div>
+  <div class="res">
+    <div>
+      <h3>Text-to-image: SD3.5-Medium</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Model</th><th>Steps</th><th>DPG</th><th>GenEval</th><th>GPU-h</th></tr></thead>
+        <tbody>
+          <tr><td>SD3.5-Medium (teacher)</td><td>–</td><td>84.16</td><td>0.67</td><td>–</td></tr>
+          <tr><td>SD3.5-T⁵, original recipe</td><td>3,000 full</td><td>83.81</td><td>0.70</td><td>24.6</td></tr>
+          <tr><td>Random init + LoRA</td><td>800</td><td>78.63</td><td>0.52</td><td>6.4</td></tr>
+          <tr class="ours"><td>ET⁵</td><td>0</td><td>84.23</td><td>0.65</td><td>2.3</td></tr>
+          <tr class="ours"><td>ET⁵ + LoRA</td><td>800</td><td>85.46</td><td>0.71</td><td>8.7</td></tr>
+        </tbody></table></div>
+      <p class="note">1024², 28 sampling steps. Converted models run 1.32× / 1.64× faster than SD3.5-Medium at 1024² / 2048²; the full calibration peaks at 24.2 GB of GPU memory with the teacher activations kept in host memory, against 57.6 GB for full fine-tuning.</p>
+    </div>
+    <div>
+      <div class="plot"><img src="static/sd35_loss.png" alt="LoRA training loss of SD3.5-T5 from random and ET5 initialization" loading="lazy"></div>
+      <p class="note">Same LoRA recipe and batches: from ET⁵ the loss starts near the teacher's (0.20 against 0.19); from random initialization it starts at 1.60 and is still 0.24 after 800 steps.</p>
+    </div>
+  </div>
+  <div class="res">
+    <div>
+      <h3>ImageNet-1K without fine-tuning</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Model</th><th>Teacher</th><th>Random</th><th>ET⁵</th><th>Gap</th></tr></thead>
+        <tbody>
+          <tr><td>T⁵-T</td><td>72.05</td><td>0.34</td><td>70.41</td><td>1.64</td></tr>
+          <tr><td>T⁵⁺-T</td><td>72.05</td><td>38.67</td><td>71.32</td><td>0.73</td></tr>
+          <tr><td>T⁵⁺-S</td><td>79.83</td><td>56.05</td><td>78.93</td><td>0.90</td></tr>
+          <tr><td>T⁵⁺-B</td><td>81.80</td><td>67.57</td><td>81.25</td><td>0.55</td></tr>
+        </tbody></table></div>
+      <p class="note">Top-1 % right after the layer-wise fit; gap to the softmax teacher. T⁵⁺ adds 5×5 neighborhood attention.</p>
+    </div>
+    <div>
+      <div class="plot"><img src="static/cls_epochs.png" alt="ImageNet top-1 of T5-T versus fine-tuning epochs" loading="lazy"></div>
+      <p class="note">After 5 epochs, ET⁵ is within 0.07 points of the original T⁵ trained for 30 epochs, with 4.6× fewer FLOPs and 3.7× fewer GPU-hours. Random initialization with the same distillation recipe needs 15 to 20 epochs to pass the 5-epoch ET⁵ result (71.85% after 30 epochs).</p>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card">
+      <h3>Class-conditional generation: DiT-XL/2</h3>
+      <b class="big">2.50 FID</b>
+      <p>FID-50K of DiT⁵ at 256² after 5 epochs from ET⁵, against 2.48 for DiT⁵ trained for 8 epochs. Without any training the calibrated model reaches 9.56, and 3.94 after one epoch.</p>
+    </div>
+    <div class="card">
+      <h3>Architecture design</h3>
+      <b class="big">0.05 vs 10 GPU-h</b>
+      <p>Accuracy right after calibration scores a TTT architecture without fine-tuning it. The score selects T⁵'s own design in all four of its comparisons, and a screen of new candidates finds T⁵-T + LePE7, which reaches 71.49% after 5 epochs, above the 30-epoch T⁵-T (71.19%). Across ten candidates fine-tuned for 5 epochs, the calibration score ranks accuracy with Kendall τ = 0.82, against 0.49 for GMACs.</p>
+    </div>
+    <div class="card">
+      <h3>Differentiate through the update</h3>
+      <b class="big">+2.1 to +13.7</b>
+      <p>Top-1 points gained by exact over first-order gradients for every inner model we tried, from a linear inner model to SwiGLU. Calibrating on teacher inputs loses nothing against student inputs (70.41% vs 70.36%) and keeps all layers parallel.</p>
+    </div>
+    <div class="card">
+      <h3>Hybrid DiT-XL/2 at 512²</h3>
+      <b class="big">6.92 FID</b>
+      <p>FID-10K without training when the 8 blocks with the largest calibration error keep softmax attention, against 8.52 when every third block is kept instead.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band pad tint" id="gallery"><div class="wrap">
+  <div class="center"><span class="kicker">Gallery</span><h2>Drawn right after calibration</h2>
+  <p class="sub">SD3.5-T⁵ with every attention layer replaced by Test-Time Training and initialized by ET⁵, without end-to-end fine-tuning. DPG-Bench prompts, 1024², 28 steps. Click a picture to read its prompt.</p></div>
+  <div class="wall" id="wall"></div>
+</div></section>
+
+<dialog id="zv" aria-label="Full-resolution viewer"><div class="stage" id="zstage"><img id="zimg" alt="" draggable="false"></div><span class="zlab" id="zlab"></span><button class="x" type="button" aria-label="Close">×</button><div class="zbar" id="zbar"></div></dialog>
+<dialog id="lb" aria-label="Sample and prompt"><button class="x" type="button" aria-label="Close">×</button><img id="lbimg" alt=""><div class="txt"><b id="lbt"></b><p id="lbp"></p></div></dialog>
+
+<section class="band pad" id="compare"><div class="wrap cmp">
+  <div class="slider" id="slider">
+    <img id="sb" src="static/pairs/teacher_1.jpg" alt="SD3.5-Medium teacher sample">
+    <img class="top" id="st" src="static/pairs/et5_1.jpg" alt="SD3.5-T5 with ET5 sample">
+    <div class="handle"></div>
+    <span class="lbl l">ET⁵ · TTT</span><span class="lbl r">Softmax teacher</span>
+    <input type="range" min="0" max="100" value="50" aria-label="Drag to compare ET5 and the teacher">
+  </div>
+  <div>
+    <span class="kicker">Same prompt, same noise</span>
+    <h2>Drag to compare with the teacher</h2>
+    <p class="sub" style="margin-bottom:10px">Left of the handle: SD3.5-T⁵ initialized by ET⁵, without fine-tuning. Right: the pretrained SD3.5-Medium with softmax attention. Both start from identical noise, so the layouts line up.</p>
+    <div class="thumbs" id="thumbs"></div>
+    <div class="prompt" id="cprompt"></div>
+  </div>
+</div></section>
+
+<section class="band pad tint"><div class="wrap">
+  <div class="center"><span class="kicker">One prompt, every seed</span><h2>Stable across random seeds</h2>
+  <p class="sub">All seeds of a prompt, nothing hand-picked within a row.</p></div>
+  <div class="seedrow"><div class="who">Wizard cat<small>ET⁵, no fine-tuning</small><span class="chip b">4 / 4 seeds</span></div>
+    <img src="static/sd/partiprompts172_seed0.jpg" alt="Wizard cat, seed 1" loading="lazy"><img src="static/sd/partiprompts172_seed1.jpg" alt="Wizard cat, seed 2" loading="lazy"><img src="static/sd/partiprompts172_seed2.jpg" alt="Wizard cat, seed 3" loading="lazy"><img src="static/sd/partiprompts172_seed3.jpg" alt="Wizard cat, seed 4" loading="lazy"></div>
+  <div class="seedrow"><div class="who">Punk-rock frog<small>ET⁵, no fine-tuning</small><span class="chip b">4 / 4 seeds</span></div>
+    <img src="static/sd/partiprompts142_seed0.jpg" alt="Punk frog, seed 1" loading="lazy"><img src="static/sd/partiprompts142_seed1.jpg" alt="Punk frog, seed 2" loading="lazy"><img src="static/sd/partiprompts142_seed2.jpg" alt="Punk frog, seed 3" loading="lazy"><img src="static/sd/partiprompts142_seed3.jpg" alt="Punk frog, seed 4" loading="lazy"></div>
+  <div class="seedrow"><div class="who">Red fox in snow<small>ET⁵ + 800 LoRA steps</small><span class="chip p">4 / 4 seeds</span></div>
+    <img src="static/lora/fox0.jpg" alt="Red fox, seed 1" loading="lazy"><img src="static/lora/fox1.jpg" alt="Red fox, seed 2" loading="lazy"><img src="static/lora/fox2.jpg" alt="Red fox, seed 3" loading="lazy"><img src="static/lora/fox3.jpg" alt="Red fox, seed 4" loading="lazy"></div>
+</div></section>
+
+<section class="band pad" id="dit"><div class="wrap">
+  <div class="center"><span class="kicker">Class-conditional generation</span><h2>DiT-XL/2 on ImageNet 256²</h2>
+  <p class="sub">The same twelve classes and the same noise under every model. Switch models to see what a random start gives after one epoch of LoRA.</p>
+  <div class="seg" id="seg" role="group" aria-label="Choose model"></div>
+  <div class="ditinfo"><b id="dfid"></b><span id="dtxt"></span></div></div>
+  <div class="ditgrid" id="ditgrid"></div>
+  <p class="note">FID and IS on 10K samples with the 250-step sampler of DiT⁵. ET⁵ uses a 2.0 GPU-hour fit; LoRA is rank 8 for one epoch.</p>
+</div></section>
+
+<section class="band pad" id="speed" style="background:var(--mint)"><div class="wrap">
+  <div class="center"><span class="kicker">Generation speed</span><h2>Faster where it matters most: 2K</h2>
+  <p class="sub">Denoising latency of SD3.5 on one H200 GPU in FP32, 28 sampling steps with classifier-free guidance. ET⁵ keeps the architecture of T⁵, so the converted model keeps its speed.</p></div>
+  <div class="race">
+    <div class="lane us"><div class="pic"><img id="raceA" alt="ET5 + LoRA sample at 2048 by 2048" hidden></div>
+      <div class="info"><b>SD3.5-T⁵ + ET⁵</b><small>Test-Time Training, no softmax attention</small>
+      <div class="rtrack"><div class="rfill" id="rfA"></div></div><div class="rt"><span id="rtA">0.0 s</span><span>156.7 s</span></div></div></div>
+    <div class="lane tch"><div class="pic"><img id="raceB" alt="SD3.5-Medium teacher sample at 2048 by 2048" hidden></div>
+      <div class="info"><b>SD3.5-Medium</b><small>softmax attention teacher</small>
+      <div class="rtrack"><div class="rfill" id="rfB"></div></div><div class="rt"><span id="rtB">0.0 s</span><span>257.3 s</span></div></div></div>
+    <div class="rbtn"><button class="btn" id="race" type="button">▶ Generate one 2048² image</button><span class="note" style="margin:0">played 30× faster than real time</span></div>
+  </div>
+  <div class="spd">
+    <div><b>1.64×</b><span>faster at 2048²<br>257.3 s → 156.7 s</span></div>
+    <div><b>1.32×</b><span>faster at 1024²<br>25.7 s → 19.5 s</span></div>
+    <div><b>−33%</b><span>multiply–accumulates per forward at 2048²<br>44.7 → 29.9 T</span></div>
+    <div class="plot"><img src="static/throughput.png" alt="Classification throughput versus resolution on one A100 GPU" loading="lazy"></div>
+  </div>
+  <p class="note center">Right: image classification throughput on one A100. The speedup of linear-time TTT grows with resolution, so 2K is where it pays off most.</p>
+</div></section>
+
+<section style="background:var(--mint);padding-top:0" class="band pad" id="k2"><div class="wrap">
+  <div class="center"><span class="kicker">2048 × 2048</span><h2 id="k2h">Ours versus softmax at 2K</h2>
+  <p class="sub" id="k2sub">SD3.5-T⁵ with ET⁵ and 800 LoRA steps (left) against the SD3.5-Medium softmax teacher (right), same prompt and same noise. Hover to zoom both at the same spot; click to open the full 2048 × 2048 image and switch between the two models at the same spot.</p>
+  <div class="k2meta"><span>1.64× faster than the teacher at 2048²</span><span>no softmax attention left</span></div></div>
+  <div class="k2" id="k2v">
+    <figure class="us"><img id="k2a" alt="ET5 + LoRA sample at 2048 by 2048"><figcaption>ET⁵ + LoRA · TTT</figcaption></figure>
+    <figure class="tch"><img id="k2b" alt="SD3.5-Medium teacher sample at 2048 by 2048"><figcaption>Softmax teacher</figcaption></figure>
+  </div>
+  <div class="k2tabs" id="k2tabs"></div>
+  <div class="prompt" id="k2p"></div>
+</div></section>
+
+<section class="band pad tint" id="bibtex"><div class="wrap">
+  <h2>BibTeX</h2>
+  <div class="bib">
+<pre id="bibtext">@article{guo2026et5,
+  title   = {{ET}$^5$: Efficient Initialization for Linearizing Vision Transformers with Test-Time Training},
+  author  = {Guo, Guangfu and Lu, Xiaoqian and Pang, Linsey and Yao, Weiran and Chen, Haolin and Cheng, Long and Liu, Kunpeng},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</pre>
+    <button class="btn" id="copy" type="button">Copy</button>
+  </div>
+</div></section>
+
+<footer class="pad"><div class="wrap"><img src="static/logo.png" alt="">ET⁵ builds on T⁵ (Li et al.), DeiT, DiT and Stable Diffusion 3.5. Contact: Long Cheng and Kunpeng Liu, Clemson University.</div></footer>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const DATA = {"G": [["partiprompts172_2", "Wizard cat", "An intricately detailed oil painting that captures the whimsical essence of a feline super math wizard. The cat, adorned with a wizard's hat and cape, is surrounded by floating mathematical symbols and equations. The rich textures of the brush strokes give depth to the cat's fur and the magical elements, creating a vivid and captivating scene."], ["partiprompts142_1", "Punk-rock frog", "An animated frog with a rebellious punk rock style, clad in a black leather jacket adorned with shiny metal studs, is energetically shouting into a silver microphone. The frog's vibrant green skin contrasts with the dark jacket, and it stands confidently on a large green lily pad floating on a pond's surface. Around the lily pad, the water is calm, and other pads are scattered nearby, some with blooming pink flowers."], ["partiprompts144_1", "Squirrel archer", "A whimsical image capturing a squirrel standing upright on a patch of green grass. The squirrel, with its bushy tail and brown fur, is holding a wooden arrow above its head with its tiny paws, as if it's just won a battle. In its left hand, it grips a miniature longbow, and around it, fallen autumn leaves add a touch of natural decor to the scene."], ["partiprompts294_2", "Radish and puppy", "a whimsical illustration of a small, white baby daikon radish with rosy cheeks and green shoots atop its head, donning a pink, frilly tutu. It is walking a brown, fluffy dog on a red leash, which looks up at the radish with a playful expression. The background features a simple, pastel-colored path that winds through a grassy field."], ["whoops36_1", "Panda goes fishing", "A sizable panda bear is situated in the center of a bubbling stream, its black and white fur contrasting with the lush greenery that lines the water's edge. In its paws, the bear is holding a glistening, silver-colored trout. The water flows around the bear's legs, creating ripples that reflect the sunlight."], ["partiprompts139_3", "Llama on deck", "A whimsical scene where a llama, adorned with a pair of oversized, round sunglasses, stands confidently on the metallic deck of a spacecraft. The deck beneath the llama's hooves gleams with a polished silver finish, reflecting the starry cosmos that surrounds the vessel. In the vast backdrop, the Earth looms large, a swirl of blue oceans and white clouds, providing a stunning contrast to the spaceship's sleek, futuristic design."], ["stanford36_2", "Napping cat", "A cozy scene with a vibrant orange cat peacefully curled up on a rich blue fleece blanket. Upon the cat's back rests a whimsical red and white striped hat, perched as though donned in mid-play. Directly in front of the feline, a soft blue pillow lies slightly askew, offering a comfortable resting spot. The cat's one eye is partially open, giving a glimpse of its golden iris, surveying its surroundings with a languid gaze."], ["partiprompts170_2", "Hamster dragon", "An intricately detailed oil painting that showcases a vibrant and whimsical creature, a fusion of a hamster and a dragon, set against a swirling backdrop of psychedelic colors. The creature's fur is a kaleidoscope of hues, with scales that shimmer in iridescent tones, and it's depicted with a playful yet majestic pose. The artwork is framed in an ornate, golden frame that complements the fantastical theme of the painting."], ["partiprompts169_3", "Snowy owl", "a detailed watercolor painting that captures a majestic snowy owl with its pristine white feathers standing in the midst of a lush green field. The owl's bright yellow eyes are a stark contrast to the soft hues of the grass, and its feathers are intricately detailed, giving a sense of texture to the artwork. The field is dotted with wildflowers and the occasional blade of grass that sways gently, suggesting a light breeze in this tranquil scene."], ["partiprompts175_1", "Checkers cat", "a detailed oil painting depicting a ginger cat with green eyes, intently focused on a game of checkers. The cat is seated at a small wooden table, with the checkerboard laid out in front of it, pieces strategically placed. The painting captures the texture of the cat's fur and the wood grain of the table, set against a soft, neutral background that draws attention to the subject."], ["whoops6_2", "Little reader", "A small infant with round, silver-framed glasses perched on their nose is comfortably sitting in the center of a plush white bed. The child, dressed in a pale yellow onesie, holds an open, colorful picture book with both tiny hands, appearing to gaze intently at the illustrations. Surrounding the infant are an assortment of plush toys, including a fluffy blue bear and a soft green frog, scattered about the soft, cream-colored bedspread."], ["partiprompts140_0", "Studious flamingo", "A vibrant pink flamingo stands attentively, its beak nestled within the pages of an oversized book laid open on a grassy patch. To the side of this curious scene, a towering stack of hardcover books leans slightly, as if mirroring the flamingo's posture. The entire whimsical setup is captured in a high-resolution DSLR photograph, showcasing the intricate details of the flamingo's feathers and the colorful book spines."], ["partiprompts146_1", "Dragon at chess", "A whimsical scene featuring a large red dragon, its scales glistening with a fiery hue, donned in a sleek black tuxedo with a crisp white shirt and a bow tie. The dragon is seated at a wooden table, intently focused on a chessboard where the pieces are intricately designed to resemble miniature robots, each with its own unique metallic finish. The game is set against a backdrop of a stone-walled room, with the dragon's tail casually draped over the edge of its chair."], ["partiprompts177_1", "Graffiti robot", "A vibrant depiction of a robot, spray-painted in hues of blue and silver, adorns an aged brick wall. The sidewalk in front of the wall, made of weathered concrete slabs, is interrupted by tufts of green grass sprouting from the cracks. The artwork casts a shadow on the uneven ground, hinting at the late afternoon sun."], ["partiprompts34_2", "Burger boxing", "An animated scene where a hamburger with boxing gloves is aggressively confronting a weary hot dog in a miniature boxing ring. The hot dog, adorned with a squiggle of mustard, appears to be on the verge of defeat, leaning heavily against the ropes of the ring. Surrounding the ring are enthusiastic condiment bottles and a cheering crowd of assorted snack foods."], ["partiprompts2_1", "Sloth road trip", "A high-resolution DSLR image captures a glossy Volkswagen van, its exterior artistically adorned with a vibrant mural depicting a bustling cityscape. Parked on a patch of lush green grass, the van serves as a backdrop to an unusual sight: a contented sloth, standing upright. The sloth is dressed in an eclectic ensemble consisting of a sleek leather jacket, a wide-brimmed cowboy hat, a traditional tartan kilt, and a neatly tied bowtie. In its clawed hands, it firmly grasps a wooden quarterstaff and an oversized, leather-bound book."], ["partiprompts236_1", "Raccoon royalty", "A grand wall within a royal castle, adorned with two large, ornate frames. The painting on the left showcases a regal raccoon king, depicted in vibrant oil colors with meticulous attention to his fur and crown. Opposite to it, the right painting is an equally detailed portrayal of the royal raccoon queen, her gaze dignified and attire resplendent. At the foot of these majestic artworks, a small, fluffy dog with a curious expression stands, clutching a handwritten sign in its mouth that pleads, \"plz conserve,\" adding a touch of whimsy to the stately scene."], ["stanford34_2", "Beach day", "A beach scene captures a man, clad in blue and white striped swim shorts, standing barefoot on the warm, golden sand. To his side, a playful black and white dog, with its gaze fixed on an object in the sky, waits in anticipation. Suspended in the air above them is a spinning white frisbee, creating a dynamic moment of play and excitement just off the coast, where the gentle waves lap at the shore."], ["partiprompts322_3", "Pineapple surf", "A whimsical scene at the beach where a pineapple, complete with its spiky green leaves, is balanced atop a vibrant blue wave as if it were surfing. The pineapple's textured, golden-brown skin glistens with droplets of ocean water. In the background, the sandy shore is dotted with colorful beach umbrellas and sunbathers enjoying the sunny day."], ["partiprompts265_1", "Egg-hunt robot", "a metallic humanoid robot with a sleek silver finish is captured in mid-air, its limbs splayed out in a dramatic fashion. the robot is surrounded by a vibrant array of Easter eggs, each painted in bright, glossy hues of pink, blue, yellow, and green. the eggs are scattered haphazardly on the lush green grass beneath the robot, creating a stark contrast with the android's chrome appearance."]], "P": ["a detailed oil painting that captures the essence of an elderly raccoon adorned with a distinguished black top hat. The raccoon's fur is depicted with textured, swirling strokes reminiscent of Van Gogh's signature style, and it clutches a bright red apple in its paws. The background swirls with vibrant colors, giving the impression of movement around the still figure of the raccoon.", "A striking portrait photograph showcasing a fluffy, cream-colored hamster adorned with a vibrant orange beanie and oversized black sunglasses. The hamster is gripping a small white sign with bold black letters that proclaim \"Let's PAINT!\" The background is a simple, blurred shade of grey, ensuring the hamster remains the focal point of the image.", "A surreal image capturing an astronaut in a white space suit, mounted on a chestnut brown horse amidst the dense greenery of a forest. The horse stands at the edge of a tranquil river, its surface adorned with floating water lilies. Sunlight filters through the canopy, casting dappled shadows on the scene.", "A whimsical scene featuring a large red dragon, its scales glistening with a fiery hue, donned in a sleek black tuxedo with a crisp white shirt and a bow tie. The dragon is seated at a wooden table, intently focused on a chessboard where the pieces are intricately designed to resemble miniature robots, each with its own unique metallic finish. The game is set against a backdrop of a stone-walled room, with the dragon's tail casually draped over the edge of its chair."]};
+  const rows = [
+    {lab: 'T⁵ original', sub: '3,000 full steps · DPG 83.81', h: 24.6, c: 'var(--red)'},
+    {lab: 'Random + LoRA', sub: '800 steps · DPG 78.63', h: 6.4, c: 'var(--red)'},
+    {lab: 'ET⁵ + LoRA', sub: '800 steps · DPG 85.46', h: 8.7, c: 'var(--blueFill)'},
+    {lab: 'ET⁵ fit', sub: 'no fine-tuning · DPG 84.23', h: 2.3, c: 'var(--blueFill)'}
+  ];
+  const max = Math.max(...rows.map(r => r.h));
+  $('bars').innerHTML = rows.map(r =>
+    `<div class="row"><div class="lab">${r.lab}<small>${r.sub}</small></div>` +
+    `<div class="track"><div class="fill" style="width:${(r.h / max * 100).toFixed(1)}%;background:${r.c}"></div></div>` +
+    `<div class="val">${r.h} h</div></div>`).join('');
+
+  const G = DATA.G;
+  $('wall').innerHTML = G.map((g, i) =>
+    `<button class="tile" type="button" data-i="${i}"><img src="static/sd/${g[0]}.jpg" alt="${g[1]}" loading="lazy"><span>${g[1]}</span></button>`).join('');
+  const lb = $('lb');
+  $('wall').addEventListener('click', e => {
+    const t = e.target.closest('.tile'); if (!t) return;
+    const g = G[+t.dataset.i];
+    $('lbimg').src = `static/sd/${g[0]}.jpg`; $('lbimg').alt = g[1];
+    $('lbt').textContent = g[1]; $('lbp').textContent = g[2];
+    lb.showModal();
+  });
+  lb.querySelector('.x').addEventListener('click', () => lb.close());
+  lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
+
+  const P = DATA.P;
+  const sl = $('slider');
+  sl.querySelector('input').addEventListener('input', e => sl.style.setProperty('--x', e.target.value + '%'));
+  $('thumbs').innerHTML = P.map((p, i) =>
+    `<button type="button" data-i="${i + 1}" aria-pressed="${i === 0}" aria-label="Pair ${i + 1}"><img src="static/pairs/et5_${i + 1}.jpg" alt=""></button>`).join('');
+  const pick = k => {
+    $('st').src = `static/pairs/et5_${k}.jpg`; $('sb').src = `static/pairs/teacher_${k}.jpg`;
+    $('cprompt').textContent = '“' + P[k - 1] + '”';
+    $('thumbs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.i == k));
+  };
+  $('thumbs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pick(+b.dataset.i); });
+  pick(1);
+
+  // 2048^2 samples, ET5 + LoRA vs teacher at the same prompt and noise (teacher: WEB_2K_TEACHER_20261201).
+  { const Z = 'A stack of smooth balanced stones standing in a calm misty lake, soft blue fog, distant mountains fading into the haze, gentle ripples around the stones. Minimalist landscape photograph, high detail.';
+    DATA.K2 = [
+    {f: 'zen_s1108201', t: 'Balanced stones 1', p: Z, solo: false},
+    {f: 'zen_s1108200', t: 'Balanced stones 2', p: Z, solo: false},
+    {f: 'zen_s1108202', t: 'Balanced stones 3', p: Z, solo: false}
+  ]; }
+
+  // Full-resolution viewer: wheel / pinch / buttons to zoom, drag to pan; switching items keeps the view (same-size images).
+  const zv = $('zv'), zs = $('zstage'), zi = $('zimg');
+  let ZI = [], zc = 0, Z = {k: 1, x: 0, y: 0}, zfit = 1, zfresh = true;
+  const zapply = () => { zi.style.transform = `translate(${Z.x}px,${Z.y}px) scale(${Z.k})`; const p = $('zpct'); if (p) p.textContent = Math.round(Z.k * 100) + '%'; };
+  const zfitNow = () => { const W = zs.clientWidth, H = zs.clientHeight, w = zi.naturalWidth || 1, h = zi.naturalHeight || 1;
+    zfit = Math.min(W / w, H / h); Z = {k: zfit, x: (W - w * zfit) / 2, y: (H - h * zfit) / 2}; zapply(); };
+  const zoomAt = (f, cx, cy) => { const k = Math.min(Math.max(Z.k * f, zfit), 6), r = k / Z.k;
+    Z.x = cx - (cx - Z.x) * r; Z.y = cy - (cy - Z.y) * r; Z.k = k; if (k <= zfit + 1e-6) { zfitNow(); return; } zapply(); };
+  const zctr = () => [zs.clientWidth / 2, zs.clientHeight / 2];
+  zi.addEventListener('load', () => { if (zfresh) { zfitNow(); zfresh = false; } else zapply(); });
+  const zshow = i => { zc = i; zi.src = ZI[i].src; zi.alt = ZI[i].label; $('zlab').textContent = ZI[i].label;
+    $('zbar').querySelectorAll('[data-z]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.z === i)); };
+  const openZoom = (items, i = 0) => {
+    ZI = items; zfresh = true;
+    $('zbar').innerHTML = (items.length > 1 ? items.map((it, j) => `<button type="button" data-z="${j}" class="${it.t ? 't' : ''}">${it.short}</button>`).join('') : '') +
+      '<button type="button" data-a="out" aria-label="Zoom out">−</button><span class="pct" id="zpct"></span><button type="button" data-a="in" aria-label="Zoom in">+</button>' +
+      '<button type="button" data-a="one" aria-label="Actual pixels">1:1</button><button type="button" data-a="fit">Fit</button>';
+    zv.showModal(); zshow(i);
+  };
+  $('zbar').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.z !== undefined) return zshow(+b.dataset.z);
+    const [cx, cy] = zctr();
+    if (b.dataset.a === 'in') zoomAt(1.6, cx, cy); else if (b.dataset.a === 'out') zoomAt(1 / 1.6, cx, cy);
+    else if (b.dataset.a === 'one') zoomAt(1 / Z.k, cx, cy); else zfitNow(); });
+  zv.querySelector('.x').addEventListener('click', () => zv.close());
+  zv.addEventListener('keydown', e => { if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && ZI.length > 1) zshow((zc + 1) % ZI.length);
+    else if (e.key === '+' || e.key === '=') zoomAt(1.6, ...zctr()); else if (e.key === '-') zoomAt(1 / 1.6, ...zctr()); });
+  window.addEventListener('resize', () => { if (zv.open) zfitNow(); });
+  zs.addEventListener('wheel', e => { e.preventDefault(); const r = zs.getBoundingClientRect(); zoomAt(Math.exp(-e.deltaY * 0.0018), e.clientX - r.left, e.clientY - r.top); }, {passive: false});
+  zs.addEventListener('dblclick', e => { const r = zs.getBoundingClientRect(), cx = e.clientX - r.left, cy = e.clientY - r.top;
+    if (Z.k > zfit * 1.05) zfitNow(); else zoomAt(1 / Z.k, cx, cy); });
+  const zp = new Map(); let zpinch = 0;
+  zs.addEventListener('pointerdown', e => { zs.setPointerCapture(e.pointerId); zp.set(e.pointerId, [e.clientX, e.clientY]); zs.classList.add('drag');
+    if (zp.size === 2) { const [a, b] = [...zp.values()]; zpinch = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
+  zs.addEventListener('pointermove', e => { if (!zp.has(e.pointerId)) return; const prev = zp.get(e.pointerId); zp.set(e.pointerId, [e.clientX, e.clientY]);
+    if (zp.size === 1) { Z.x += e.clientX - prev[0]; Z.y += e.clientY - prev[1]; zapply(); }
+    else if (zp.size === 2) { const [a, b] = [...zp.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), r = zs.getBoundingClientRect();
+      if (zpinch) zoomAt(d / zpinch, (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top); zpinch = d; } });
+  const zup = e => { zp.delete(e.pointerId); zpinch = 0; if (!zp.size) zs.classList.remove('drag'); };
+  zs.addEventListener('pointerup', zup); zs.addEventListener('pointercancel', zup);
+  const zmain = document.querySelector('.mosaic .big');
+  zmain.classList.add('zoomable');
+  zmain.addEventListener('click', () => openZoom([{src: zmain.src, label: 'SD3.5-T⁵ + ET⁵ + LoRA · 2048²', short: 'Ours'}]));
+
+  const K2 = DATA.K2 || [];
+  const k2items = k => [{src: `static/k2/${k.f}_et5lora_full.jpg`, label: 'ET⁵ + LoRA · TTT · 2048²', short: 'Ours'}]
+      .concat(k.solo ? [] : [{src: `static/k2/${k.f}_teacher_full.jpg`, label: 'Softmax teacher · 2048²', short: 'Teacher', t: true}]);
+  if (K2.length) {
+    const v = $('k2v');
+    if (K2.every(k => k.solo)) { $('k2h').textContent = 'Ours at 2K'; $('k2sub').textContent = 'SD3.5-T⁵ with ET⁵ and 800 LoRA steps, generated directly at 2048 × 2048 with no softmax attention. Hover to zoom; click to open the full 2048 × 2048 image.'; }
+    $('k2tabs').innerHTML = K2.map((k, i) => `<button type="button" data-i="${i}" aria-pressed="${i === 0}" aria-label="${k.t}"><img src="static/k2/${k.f}_et5lora_t.jpg" alt=""></button>`).join('');
+    let k2i = 0;
+    const pk = i => { const k = K2[i]; k2i = i;
+      $('k2a').src = `static/k2/${k.f}_et5lora.jpg`; v.classList.toggle('solo', !!k.solo); if (!k.solo) $('k2b').src = `static/k2/${k.f}_teacher.jpg`;
+      $('k2p').textContent = '“' + k.p + '”';
+      $('k2tabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.i == i)); };
+    $('k2tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pk(+b.dataset.i); });
+    const at = e => { const r = e.currentTarget.getBoundingClientRect();
+      v.style.setProperty('--ox', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%');
+      v.style.setProperty('--oy', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%'); };
+    v.querySelectorAll('figure').forEach(f => {
+      f.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { at(e); v.classList.add('zoom'); } });
+      f.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') v.classList.remove('zoom'); });
+      f.addEventListener('click', () => { v.classList.remove('zoom'); openZoom(k2items(K2[k2i]), f.classList.contains('tch') ? 1 : 0); });
+    });
+    pk(0);
+  } else { $('k2').hidden = true; }
+
+  // 2K race (latency on one H200, FP32, 28 steps; tab:sd35_cost)
+  {
+    const TA = 156.73, TB = 257.26, SPEED = 30;
+    const z = (DATA.K2 || []).find(k => k.f.startsWith('zen'));
+    if (z) { (z.solo ? ['raceA'] : ['raceA', 'raceB']).forEach((id, i) => { const im = $(id); im.src = `static/k2/${z.f}_${i ? 'teacher' : 'et5lora'}.jpg`; im.hidden = false; }); }
+    [['raceA', 0], ['raceB', 1]].forEach(([id, j]) => { const im = $(id); im.parentElement.classList.add('zoomable');
+      im.addEventListener('click', () => { if (z) openZoom(k2items(z), z.solo ? 0 : j); }); });
+    const lanes = [[$('rfA'), $('rtA'), $('raceA'), TA], [$('rfB'), $('rtB'), $('raceB'), TB]];
+    const paint = t => lanes.forEach(([f, l, im, T]) => {
+      const p = Math.min(t / T, 1);
+      f.style.width = (p * 100).toFixed(2) + '%'; l.textContent = Math.min(t, T).toFixed(1) + ' s';
+      im.style.setProperty('--bl', ((1 - p) * 18).toFixed(1) + 'px'); im.style.setProperty('--sa', (0.3 + 0.7 * p).toFixed(2));
+      f.closest('.lane').classList.toggle('done', p >= 1);
+    });
+    let raf = 0;
+    $('race').addEventListener('click', () => {
+      cancelAnimationFrame(raf);
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { paint(TB); return; }
+      const t0 = performance.now();
+      const step = now => { const t = (now - t0) / 1000 * SPEED; paint(t); if (t < TB) raf = requestAnimationFrame(step); };
+      raf = requestAnimationFrame(step);
+    });
+    paint(0);
+  }
+
+  const ARMS = [
+    {k: 'elora', n: 'ET⁵ + LoRA', fid: '5.25', is: '264.7', c: 'var(--blue)', t: 'one epoch of LoRA from ET⁵'},
+    {k: 'zero', n: 'ET⁵, no training', fid: '5.71', is: '261.1', c: 'var(--blue)', t: 'calibration only'},
+    {k: 'rlora', n: 'Random + LoRA', fid: '174.07', is: '7.0', c: 'var(--red)', t: 'one epoch of LoRA from random TTT parameters'},
+    {k: 'teacher', n: 'DiT-XL/2 teacher', fid: '4.75', is: '284.3', c: '#d98a16', t: 'softmax attention'}
+  ];
+  const CLS = [[279, 'Arctic fox'], [254, 'Pug'], [285, 'Egyptian cat'], [90, 'Lorikeet'], [301, 'Ladybug'], [153, 'Maltese'], [24, 'Great grey owl'], [145, 'King penguin'], [417, 'Balloon'], [330, 'Wood rabbit'], [327, 'Starfish'], [296, 'Ice bear']];
+  $('seg').innerHTML = ARMS.map((a, i) => `<button type="button" data-k="${a.k}" aria-pressed="${i === 0}">${a.n}</button>`).join('');
+  const showArm = k => {
+    const a = ARMS.find(x => x.k === k);
+    $('ditgrid').innerHTML = CLS.map(([l, n]) => `<figure><img src="static/dit/${l}_${k}.jpg" alt="${n}, ${a.n}"><figcaption>${n}</figcaption></figure>`).join('');
+    $('dfid').textContent = 'FID ' + a.fid; $('dfid').style.color = a.c;
+    $('dtxt').textContent = `IS ${a.is} · ${a.t}`;
+    $('seg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k));
+  };
+  $('seg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showArm(b.dataset.k); });
+  showArm('elora');
+  ARMS.forEach(a => CLS.forEach(([l]) => { const im = new Image(); im.src = `static/dit/${l}_${a.k}.jpg`; }));
+
+  const AT = [['input', 'Input', ''], ['teacher', 'Teacher', '1.00'], ['random', 'Random', '0.54'], ['closed_form', 'Closed form', '0.55'], ['first_order', 'First-order', '0.64'], ['et5', 'ET⁵', '0.85']];
+  $('att').innerHTML = AT.map(([f, n, r]) => `<div><div class="hd">${n}</div><img src="static/obs/r0_${f}.jpg" alt="${n} attention map" loading="lazy"><div class="r${f === 'et5' ? ' us' : ''}">${r || '&nbsp;'}</div></div>`).join('');
+
+  const btn = $('copy');
+  btn.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('bibtext').textContent); btn.textContent = 'Copied'; }
+    catch (e) { btn.textContent = 'Select and copy'; }
+    setTimeout(() => { btn.textContent = 'Copy'; }, 1800);
+  });
+}
+</script>

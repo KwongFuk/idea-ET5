@@ -1,0 +1,15 @@
+{
+ "model": "stabilityai/stable-diffusion-3.5-medium",
+ "revision": "b940f670f0eda2d07fbb75229e779da1ad11eb80",
+ "seed": 0,
+ "data_seed": 20261117,
+ "resolution": 1024,
+ "fit_images": 896,
+ "hold_images": 16,
+ "steps": 3000,
+ "batch": 8,
+ "lr_new": 0.001,
+ "lr_inherited": 0.0001,
+ "grad_clip": 1.0,
+ "capture_batch": 8
+}
